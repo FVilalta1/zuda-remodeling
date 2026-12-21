@@ -84,180 +84,410 @@
     };
   }
 
-  // Custom architectural interior remodel SVG scene
+  // Custom architectural isometric cutaway home remodel SVG scene
+  let sceneSeq = 0;
   function sceneHTML(opts = {}) {
+    const uid = `zscn${++sceneSeq}`;
     const night = opts.night ? ' night' : '';
+
+    // 2.13:1 architectural isometric projection (x: back-left→front-right, y: back-right→front-left, z: up)
+    const OX = 376, OY = 204, SX = 22.5, SY = 10.6;
+    const p = (x, y, z = 0) => [
+      Math.round((OX + (x - y) * SX) * 10) / 10,
+      Math.round((OY + (x + y) * SY - z) * 10) / 10
+    ];
+    const pts = list => list.map(([x, y, z]) => p(x, y, z).join(',')).join(' ');
+    const box = (x1, y1, z1, x2, y2, z2, topC, leftC, rightC, stroke = 'none', sw = 0.8) => `
+      <polygon points="${pts([[x1,y2,z1],[x2,y2,z1],[x2,y2,z2],[x1,y2,z2]])}" fill="${leftC}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+      <polygon points="${pts([[x2,y1,z1],[x2,y2,z1],[x2,y2,z2],[x2,y1,z2]])}" fill="${rightC}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+      <polygon points="${pts([[x1,y1,z2],[x2,y1,z2],[x2,y2,z2],[x1,y2,z2]])}" fill="${topC}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+
+    // Isometric wide-plank oak floor lines across main room (x:0..7.5, y:0..6.2)
+    const planksMain = [];
+    for (let y = 0.7; y < 6.2; y += 0.78) {
+      const a = p(0, y, 0.2), b = p(7.5, y, 0.2);
+      planksMain.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`);
+    }
+    const plankSeams = [[1.8,0,0.78],[4.2,0.78,1.56],[2.6,1.56,2.34],[5.4,1.56,2.34],[1.2,2.34,3.12],[4.6,3.12,3.9],[2.9,3.9,4.68],[6.0,3.9,4.68],[2.1,4.68,5.46],[4.8,5.46,6.2]];
+    plankSeams.forEach(([sx, y1, y2]) => {
+      const a = p(sx, y1, 0.2), b = p(sx, y2, 0.2);
+      planksMain.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" opacity="0.55"/>`);
+    });
+
+    // Shaker cabinet lines along back-right wall (y:0..1.3, x:0.2..6.8)
+    const cabDoors = [];
+    for (let x = 0.3; x < 6.6; x += 1.05) {
+      // Base drawer/door panels on y=1.22 front face
+      cabDoors.push(`<polygon points="${pts([[x+0.08,1.22,5],[x+0.97,1.22,5],[x+0.97,1.22,25],[x+0.08,1.22,25]])}" fill="#232830" stroke="#3c4450" stroke-width="0.9"/>`);
+      cabDoors.push(`<polygon points="${pts([[x+0.08,1.22,27],[x+0.97,1.22,27],[x+0.97,1.22,33],[x+0.08,1.22,33]])}" fill="#262c35" stroke="#3c4450" stroke-width="0.9"/>`);
+      // Brushed brass pull
+      const [hx1, hy1] = p(x + 0.42, 1.24, 30);
+      const [hx2, hy2] = p(x + 0.64, 1.24, 30);
+      cabDoors.push(`<line x1="${hx1}" y1="${hy1}" x2="${hx2}" y2="${hy2}" stroke="#fbd607" stroke-width="2" stroke-linecap="round"/>`);
+    }
+
+    // Herringbone backsplash subtle lines
+    const tileLines = [];
+    for (let x = 0.35; x < 6.7; x += 0.55) {
+      const a = p(x, 0.04, 36), b = p(x, 0.04, 57);
+      tileLines.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`);
+    }
+    for (let z = 42; z <= 52; z += 5.5) {
+      const a = p(0.15, 0.04, z), b = p(6.8, 0.04, z);
+      tileLines.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`);
+    }
+
+    // Fluted island front slats
+    const islandFlutes = [];
+    for (let x = 2.05; x < 5.3; x += 0.24) {
+      const a = p(x, 4.34, 2), b = p(x, 4.34, 32);
+      islandFlutes.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`);
+    }
+
+    // Three modern bar stools cleanly aligned in front of island overhang
+    const stool = cx => {
+      const leg = (dx, dy) => {
+        const a = p(cx + dx, 4.65 + dy, 0), b = p(cx + dx * 0.72, 4.65 + dy * 0.72, 22);
+        return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#1c2026" stroke-width="2.2" stroke-linecap="round"/>`;
+      };
+      return `
+        <g>
+          ${leg(-0.22,-0.16)}${leg(0.22,-0.16)}${leg(-0.22,0.16)}${leg(0.22,0.16)}
+          ${box(cx-0.28, 4.44, 22, cx+0.28, 4.86, 25.5, '#c6935c', '#9b6e3f', '#825930', '#4f351a', 0.6)}
+          <polygon points="${pts([[cx-0.28,4.82,25.5],[cx+0.28,4.82,25.5],[cx+0.28,4.90,32],[cx-0.28,4.90,32]])}" fill="#a97845" stroke="#4f351a" stroke-width="0.6"/>
+        </g>`;
+    };
+
+    // Marble bath floor grid
+    const bathTiles = [];
+    for (let x = -4.0; x < 0; x += 1.0) {
+      const a = p(x, 0, 0.2), b = p(x, 5.4, 0.2);
+      bathTiles.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`);
+    }
+    for (let y = 1.1; y < 5.4; y += 1.1) {
+      const a = p(-4.8, y, 0.2), b = p(0, y, 0.2);
+      bathTiles.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`);
+    }
+
+    // Addition floor planks
+    const addPlanks = [];
+    for (let y = 0.7; y < 4.9; y += 0.78) {
+      const a = p(7.5, y, 0.2), b = p(12.2, y, 0.2);
+      addPlanks.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`);
+    }
+
+    // Callout anchor coordinates
+    const [lblBathX, lblBathY] = p(-2.6, 5.9, -12);
+    const [lblKitX, lblKitY] = p(3.8, 6.75, -14);
+    const [lblAddX, lblAddY] = p(10.0, 5.4, -12);
+
+    // Light fixture positions
+    const [pen1x, pen1y] = p(2.8, 3.85, 73);
+    const [pen2x, pen2y] = p(4.5, 3.85, 73);
+    const [pen1tx, pen1ty] = p(2.8, 3.85, 102);
+    const [pen2tx, pen2ty] = p(4.5, 3.85, 102);
+    const [rec1x, rec1y] = p(1.6, 2.2, 92);
+    const [rec2x, rec2y] = p(5.6, 2.2, 92);
+    const [mirX, mirY] = p(-1.1, 0.3, 49);
+    const [lampX, lampY] = p(11.3, 0.9, 55);
+    const [lampBx, lampBy] = p(11.3, 0.9, 0);
+
     return `
-<svg class="scn${night}" viewBox="0 0 800 500" role="img" aria-label="Interactive Austin home remodeling visualization">
+<svg class="scn${night}" viewBox="0 0 800 500" role="img" aria-label="Interactive isometric cutaway of an Austin home remodel">
   <defs>
-    <linearGradient id="daySky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#8cc4e8"/>
-      <stop offset="100%" stop-color="#d8ecf8"/>
+    <linearGradient id="${uid}-bgDay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f3efe5"/>
+      <stop offset="100%" stop-color="#e7e0d0"/>
     </linearGradient>
-    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#11192b"/>
-      <stop offset="100%" stop-color="#273652"/>
+    <linearGradient id="${uid}-bgNight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141a24"/>
+      <stop offset="100%" stop-color="#1d2635"/>
     </linearGradient>
-    <linearGradient id="wallBase" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#f5f1e6"/>
-      <stop offset="100%" stop-color="#e5ded0"/>
+    <linearGradient id="${uid}-skyDay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87bddf"/>
+      <stop offset="100%" stop-color="#dcedf8"/>
     </linearGradient>
-    <linearGradient id="oakFloor" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#cfa670"/>
-      <stop offset="50%" stop-color="#bc9059"/>
-      <stop offset="100%" stop-color="#9e7442"/>
+    <linearGradient id="${uid}-skyNight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d1526"/>
+      <stop offset="100%" stop-color="#22324f"/>
     </linearGradient>
-    <linearGradient id="warmCone" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#fbd607" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#fbd607" stop-opacity="0"/>
+    <linearGradient id="${uid}-oak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d7b17e"/>
+      <stop offset="55%" stop-color="#c39760"/>
+      <stop offset="100%" stop-color="#aa7d48"/>
     </linearGradient>
+    <linearGradient id="${uid}-quartz" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#f6f4ef"/>
+      <stop offset="100%" stop-color="#eae5da"/>
+    </linearGradient>
+    <linearGradient id="${uid}-glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a8d1e2" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#5c8ea3" stop-opacity="0.22"/>
+    </linearGradient>
+    <radialGradient id="${uid}-warmGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd95a" stop-opacity="0.58"/>
+      <stop offset="55%" stop-color="#f5b82e" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#f5b82e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="${uid}-cone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe169" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ffd447" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="${uid}-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#8b826f" opacity="0.22"/>
+    </pattern>
+    <filter id="${uid}-sh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#14181f" flood-opacity="0.22"/>
+    </filter>
+    <filter id="${uid}-soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
   </defs>
 
-  <!-- Room Shell -->
-  <rect x="0" y="0" width="800" height="350" fill="url(#wallBase)"/>
-  <polygon points="0,350 800,350 800,500 0,500" fill="#cfc6b4"/>
-  <!-- Ceiling soffit -->
-  <rect x="0" y="0" width="800" height="34" fill="#ebe5d8"/>
-  <line x1="0" y1="34" x2="800" y2="34" stroke="#cfc6b4" stroke-width="2"/>
+  <!-- Studio Architectural Drafting Canvas -->
+  <rect width="800" height="500" fill="url(#${uid}-bgDay)" class="dy"/>
+  <rect width="800" height="500" fill="url(#${uid}-bgNight)" class="nt"/>
+  <rect width="800" height="500" fill="url(#${uid}-grid)"/>
 
-  <!-- Hill Country Picture Window -->
-  <g transform="translate(56,64)">
-    <rect x="0" y="0" width="210" height="145" rx="6" fill="url(#daySky)" class="dy"/>
-    <rect x="0" y="0" width="210" height="145" rx="6" fill="url(#nightSky)" class="nt"/>
-    <path d="M0 112 Q55 88 115 106 T210 98 L210 145 L0 145 Z" fill="#6f8c68" class="dy"/>
-    <path d="M0 112 Q55 88 115 106 T210 98 L210 145 L0 145 Z" fill="#182230" class="nt"/>
-    <circle cx="172" cy="34" r="10" fill="#fde68a" class="nt"/>
-    <circle cx="42" cy="28" r="1.8" fill="#fff" class="nt"/>
-    <circle cx="96" cy="40" r="1.5" fill="#fff" class="nt"/>
-    <circle cx="136" cy="22" r="2" fill="#fff" class="nt"/>
-    <rect x="0" y="0" width="210" height="145" rx="6" fill="none" stroke="#232830" stroke-width="7"/>
-    <line x1="105" y1="0" x2="105" y2="145" stroke="#232830" stroke-width="4"/>
+  <!-- Blueprint dashed footprints (visible behind optional wings when toggled off) -->
+  <g fill="none" stroke-dasharray="5 4" stroke-width="1.4" opacity="0.62">
+    <polygon points="${pts([[-4.8,0,0],[0,0,0],[0,5.4,0],[-4.8,5.4,0]])}" stroke="#6c7580"/>
+    <polygon points="${pts([[7.5,0,0],[12.2,0,0],[12.2,4.9,0],[7.5,4.9,0]])}" stroke="#6c7580"/>
   </g>
 
-  <!-- Accent Wall Painting Layer -->
-  <g class="pc" data-k="painting">
-    <rect x="290" y="34" width="290" height="316" fill="#2c353d"/>
-    <rect x="312" y="54" width="246" height="276" fill="none" stroke="#47535e" stroke-width="2" opacity="0.65"/>
-    <!-- Decorative framed Austin print -->
-    <rect x="394" y="72" width="84" height="58" rx="3" fill="#f7f4ec" stroke="#d4a72c" stroke-width="2.5"/>
-    <path d="M408 116 L432 90 L452 108 L466 96 L466 116 Z" fill="#8a640b" opacity="0.6"/>
-  </g>
-
-  <!-- Wide-Plank Flooring Layer -->
-  <g class="pc" data-k="flooring">
-    <rect x="0" y="350" width="800" height="150" fill="url(#oakFloor)"/>
-    <g stroke="#7d582e" stroke-width="1.4" opacity="0.45">
-      <line x1="0" y1="378" x2="800" y2="378"/>
-      <line x1="0" y1="408" x2="800" y2="408"/>
-      <line x1="0" y1="442" x2="800" y2="442"/>
-      <line x1="0" y1="476" x2="800" y2="476"/>
-      <line x1="140" y1="350" x2="110" y2="378"/>
-      <line x1="360" y1="378" x2="340" y2="408"/>
-      <line x1="590" y1="408" x2="570" y2="442"/>
-      <line x1="250" y1="442" x2="230" y2="476"/>
-      <line x1="680" y1="350" x2="660" y2="378"/>
-    </g>
-    <!-- Baseboard -->
-    <rect x="0" y="338" width="800" height="12" fill="#f5f1e6"/>
-  </g>
-
-  <!-- Custom Cabinetry & Back Wall Layer -->
-  <g class="pc" data-k="cabinets">
-    <!-- Upper shaker cabinets -->
-    <rect x="304" y="62" width="82" height="94" rx="2" fill="#f7f4ec" stroke="#b9b09c" stroke-width="2"/>
-    <rect x="312" y="70" width="66" height="78" fill="none" stroke="#d4ccb8" stroke-width="1.5"/>
-    <rect x="492" y="62" width="82" height="94" rx="2" fill="#f7f4ec" stroke="#b9b09c" stroke-width="2"/>
-    <rect x="500" y="70" width="66" height="78" fill="none" stroke="#d4ccb8" stroke-width="1.5"/>
-    <!-- Range Hood -->
-    <polygon points="402,34 476,34 490,118 388,118" fill="#1f2329"/>
-    <rect x="388" y="114" width="102" height="8" fill="#d4a72c"/>
-    <!-- Herringbone Backsplash -->
-    <rect x="304" y="156" width="270" height="68" fill="#ece7db" stroke="#c8c0ae" stroke-width="1.5"/>
-    <g stroke="#d2cab8" stroke-width="1.2">
-      <line x1="304" y1="178" x2="574" y2="178"/>
-      <line x1="304" y1="201" x2="574" y2="201"/>
-    </g>
-    <!-- Lower Base Cabinets & Quartz Counter -->
-    <rect x="298" y="224" width="282" height="12" rx="2" fill="#ffffff" stroke="#d0c9b8" stroke-width="1.5"/>
-    <rect x="304" y="236" width="270" height="102" fill="#1f2329"/>
-    <!-- Range Oven -->
-    <rect x="404" y="236" width="70" height="102" fill="#323842" stroke="#535c68" stroke-width="1.5"/>
-    <rect x="412" y="258" width="54" height="46" rx="3" fill="#14181e"/>
-    <!-- Brass cabinet pulls -->
-    <g fill="#fbd607">
-      <rect x="372" y="258" width="4" height="22" rx="2"/>
-      <rect x="330" y="258" width="4" height="22" rx="2"/>
-      <rect x="502" y="258" width="4" height="22" rx="2"/>
-      <rect x="546" y="258" width="4" height="22" rx="2"/>
-    </g>
-  </g>
-
-  <!-- Kitchen Waterfall Island & Brass Pendants -->
-  <g class="pc" data-k="kitchen">
-    <!-- Pendant cables & shades -->
-    <line x1="365" y1="34" x2="365" y2="148" stroke="#1f2329" stroke-width="2.5"/>
-    <path d="M342 162 Q365 138 388 162 Z" fill="#1f2329" stroke="#d4a72c" stroke-width="2"/>
-    <line x1="485" y1="34" x2="485" y2="148" stroke="#1f2329" stroke-width="2.5"/>
-    <path d="M462 162 Q485 138 508 162 Z" fill="#1f2329" stroke="#d4a72c" stroke-width="2"/>
-    <!-- Island body -->
-    <rect x="280" y="288" width="290" height="96" rx="4" fill="#1f2329"/>
-    <rect x="272" y="276" width="306" height="16" rx="4" fill="#ffffff" stroke="#d6cfc0" stroke-width="1.5"/>
-    <!-- Waterfall side -->
-    <rect x="272" y="276" width="14" height="108" rx="3" fill="#f7f4ec" stroke="#d6cfc0" stroke-width="1.5"/>
-    <!-- Bar Stools -->
-    <g fill="#a4713a" stroke="#1f2329" stroke-width="2">
-      <rect x="318" y="328" width="42" height="10" rx="5"/>
-      <line x1="326" y1="338" x2="322" y2="394" stroke="#1f2329" stroke-width="3.5"/>
-      <line x1="352" y1="338" x2="356" y2="394" stroke="#1f2329" stroke-width="3.5"/>
-      <rect x="404" y="328" width="42" height="10" rx="5"/>
-      <line x1="412" y1="338" x2="408" y2="394" stroke="#1f2329" stroke-width="3.5"/>
-      <line x1="438" y1="338" x2="442" y2="394" stroke="#1f2329" stroke-width="3.5"/>
-      <rect x="490" y="328" width="42" height="10" rx="5"/>
-      <line x1="498" y1="338" x2="494" y2="394" stroke="#1f2329" stroke-width="3.5"/>
-      <line x1="524" y1="338" x2="528" y2="394" stroke="#1f2329" stroke-width="3.5"/>
-    </g>
-    <!-- Bowl / greenery on island -->
-    <ellipse cx="425" cy="272" rx="18" ry="5" fill="#d4a72c"/>
-    <path d="M416 268 Q425 246 434 268" fill="#4f7a42" class="sway"/>
-  </g>
-
-  <!-- Primary Bath Suite (Left Wing Walk-in Shower & Backlit Vanity) -->
+  <!-- ============ OPTIONAL WING 1: PRIMARY BATH SUITE (BACK-LEFT, BEHIND SHARED WALL) ============ -->
   <g class="pc" data-k="bath">
-    <rect x="22" y="218" width="234" height="132" rx="10" fill="#e9eff2" stroke="#b9c3c9" stroke-width="2"/>
-    <!-- Frameless glass walk-in shower -->
-    <rect x="34" y="226" width="96" height="114" rx="4" fill="#6f97a8" opacity="0.28" stroke="#1f2329" stroke-width="2"/>
-    <line x1="34" y1="264" x2="130" y2="264" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/>
-    <!-- Rain shower head -->
-    <line x1="78" y1="226" x2="78" y2="240" stroke="#1f2329" stroke-width="3"/>
-    <rect x="64" y="240" width="28" height="4" rx="2" fill="#1f2329"/>
-    <!-- Floating wood vanity & backlit LED mirror -->
-    <rect x="148" y="226" width="94" height="52" rx="4" fill="#b7cfe0" stroke="#7dd3fc" stroke-width="2.5"/>
-    <rect x="146" y="288" width="98" height="36" rx="3" fill="#8b6239"/>
-    <rect x="144" y="284" width="102" height="7" rx="2" fill="#ffffff"/>
+    <polygon points="${pts([[-4.8,0,-18],[0,0,-18],[0,5.4,-18],[-4.8,5.4,-18]])}" fill="#0f141c" opacity="0.18" filter="url(#${uid}-sh)"/>
+    ${box(-4.8, 0, -18, 0, 5.4, 0, '#e8eef2', '#b9c3cb', '#9aa6b0')}
+    <polygon points="${pts([[-4.8,0,0.2],[0,0,0.2],[0,5.4,0.2],[-4.8,5.4,0.2]])}" fill="#dfe7ec"/>
+    <g stroke="#9db0bc" stroke-width="0.8" opacity="0.55">${bathTiles.join('')}</g>
+
+    <!-- Bath outer back walls -->
+    ${box(-5.05, -0.28, 0, 0, 0, 86, '#ebe5d8', '#e5ecf0', '#c7d2d9')}
+    ${box(-5.05, 0, 0, -4.8, 5.4, 86, '#ebe5d8', '#c6d1d8', '#dae3e8')}
+
+    <!-- Marble-look Walk-in Shower Zone (far left corner) -->
+    <polygon points="${pts([[-4.78,0.03,0.3],[-2.5,0.03,0.3],[-2.5,0.03,82],[-4.78,0.03,82]])}" fill="#5c7e8c"/>
+    <polygon points="${pts([[-4.78,0.03,0.3],[-4.78,2.6,0.3],[-4.78,2.6,82],[-4.78,0.03,82]])}" fill="#486775"/>
+    <!-- Hex mosaic shower pan -->
+    <polygon points="${pts([[-4.78,0.03,0.6],[-2.5,0.03,0.6],[-2.5,2.6,0.6],[-4.78,2.6,0.6]])}" fill="#84a3af" stroke="#f7f4ec" stroke-width="1.4"/>
+    <!-- Glowing recessed shower niche -->
+    <polygon points="${pts([[-4.74,0.75,38],[-4.74,1.95,38],[-4.74,1.95,50],[-4.74,0.75,50]])}" fill="#d8ecf2" stroke="#fbd607" stroke-width="1.2"/>
+    <!-- Brushed gold rain shower arm & head -->
+    <polyline points="${pts([[-3.9,0.08,72],[-3.9,0.78,72],[-3.9,0.78,66]])}" fill="none" stroke="#d4a72c" stroke-width="2.6" stroke-linecap="round"/>
+    <ellipse cx="${p(-3.9,0.78,65)[0]}" cy="${p(-3.9,0.78,65)[1]}" rx="9" ry="3.5" fill="#d4a72c"/>
+    <!-- Frameless sliding glass panel -->
+    <polygon points="${pts([[-2.5,0.03,1],[-2.5,2.65,1],[-2.5,2.65,78],[-2.5,0.03,78]])}" fill="url(#${uid}-glass)" stroke="#1f2329" stroke-width="1.6"/>
+    <line x1="${p(-2.5,0.03,78)[0]}" y1="${p(-2.5,0.03,78)[1]}" x2="${p(-2.5,2.65,78)[0]}" y2="${p(-2.5,2.65,78)[1]}" stroke="#1f2329" stroke-width="2.6"/>
+
+    <!-- Floating White-Oak Vanity & Backlit LED Mirror -->
+    <polygon points="${pts([[-2.0,0.08,35],[-0.28,0.08,35],[-0.28,0.08,65],[-2.0,0.08,65]])}" fill="#b7d2e3" stroke="#7de3ff" stroke-width="2.6"/>
+    <circle cx="${mirX}" cy="${mirY}" r="22" fill="#7de3ff" opacity="0.28" filter="url(#${uid}-soft)" class="nt"/>
+    ${box(-2.05, 0.08, 12, -0.25, 1.0, 29, '#f7f4ec', '#9e7246', '#7e5834', '#583b1f', 0.6)}
+    ${box(-2.1, 0.05, 29, -0.2, 1.05, 32, '#ffffff', '#e4dfd4', '#d4cec2')}
+    <!-- Dual sinks -->
+    <ellipse cx="${p(-1.55,0.55,32.3)[0]}" cy="${p(-1.55,0.55,32.3)[1]}" rx="7" ry="3.2" fill="#dce5ea"/>
+    <ellipse cx="${p(-0.75,0.55,32.3)[0]}" cy="${p(-0.75,0.55,32.3)[1]}" rx="7" ry="3.2" fill="#dce5ea"/>
+
+    <!-- Crisp room callout tag -->
+    <rect x="${lblBathX - 46}" y="${lblBathY - 12}" width="92" height="22" rx="11" fill="#1f2329"/>
+    <text x="${lblBathX}" y="${lblBathY + 3}" text-anchor="middle" fill="#fbd607" font-family="Montserrat,sans-serif" font-size="9" font-weight="800" letter-spacing="0.7">BATH SUITE</text>
   </g>
 
-  <!-- Sunlit Home Addition Wing (Right Glass Slider) -->
+  <!-- Ambient ground shadow beneath main house -->
+  <polygon points="${pts([[0,0,-20],[7.5,0,-20],[7.5,6.2,-20],[0,6.2,-20]])}" fill="#0f141c" opacity="0.22" filter="url(#${uid}-sh)"/>
+
+  <!-- ============ MAIN HOUSE FOUNDATION & BASE FLOOR ============ -->
+  ${box(0, 0, -18, 7.5, 6.2, 0, '#d8d0c0', '#b7ae9c', '#9d9482')}
+
+  <!-- Flooring Upgrade Layer (Wide-plank White Oak) -->
+  <g class="pc" data-k="flooring">
+    <polygon points="${pts([[0,0,0.2],[7.5,0,0.2],[7.5,6.2,0.2],[0,6.2,0.2]])}" fill="url(#${uid}-oak)"/>
+    <g stroke="#7a562d" stroke-width="0.9" opacity="0.38">${planksMain.join('')}</g>
+  </g>
+
+  <!-- Subtle CAD island footprint when island is toggled off -->
+  <polygon points="${pts([[1.8,2.9,0.25],[5.5,2.9,0.25],[5.5,4.35,0.25],[1.8,4.35,0.25]])}" fill="none" stroke="#8a640b" stroke-dasharray="4 4" stroke-width="1.2" opacity="0.45"/>
+
+  <!-- ============ MAIN BACK WALLS ============ -->
+  <!-- Left partition wall (between kitchen & bath wing) -->
+  ${box(-0.28, 0, 0, 0, 6.2, 92, '#ebe5d8', '#dbd3c3', '#f2ede3')}
+  <!-- Rear kitchen wall -->
+  ${box(-0.28, -0.28, 0, 7.5, 0, 92, '#ebe5d8', '#f5f1e7', '#cbc2b1')}
+
+  <!-- Ghost labels placed cleanly OUTSIDE walls and auto-hidden when their wing is active -->
+  <g font-family="Montserrat,sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.7" pointer-events="none">
+    <text class="ghost" data-k="bath" x="${p(-4.95, 2.6, 0)[0] - 8}" y="${p(-4.95, 2.6, 0)[1] + 4}" text-anchor="end" fill="#6c7580" opacity="0.88">+ BATH SUITE</text>
+    <text class="ghost" data-k="addition" x="${p(9.9, 2.6, 0)[0] + 18}" y="${p(9.9, 2.6, 0)[1] + 2}" text-anchor="middle" fill="#6c7580" opacity="0.88">+ ADDITION WING</text>
+  </g>
+
+  <!-- Accent Wall Painting & Trim Layer -->
+  <g class="pc" data-k="painting">
+    <!-- Rich architectural charcoal-sage wall finish on left partition + top header band -->
+    <polygon points="${pts([[0,0.02,0.2],[0,6.18,0.2],[0,6.18,88],[0,0.02,88]])}" fill="#2c3a3e"/>
+    <polygon points="${pts([[0.02,0.02,56],[7.46,0.02,56],[7.46,0.02,88],[0.02,0.02,88]])}" fill="#35454a"/>
+    <!-- Crisp ivory baseboards & crown trim -->
+    <polygon points="${pts([[0,0.02,0.2],[0,6.18,0.2],[0,6.18,5],[0,0.02,5]])}" fill="#f7f4ec"/>
+    <polygon points="${pts([[0.02,0.02,88],[7.46,0.02,88],[7.46,0.02,91.5],[0.02,0.02,91.5]])}" fill="#f7f4ec"/>
+    <!-- Framed Austin Hill Country artwork on left wall -->
+    <polygon points="${pts([[0.06,2.2,40],[0.06,3.9,40],[0.06,3.9,66],[0.06,2.2,66]])}" fill="#f7f4ec" stroke="#d4a72c" stroke-width="2.2"/>
+    <polygon points="${pts([[0.08,2.45,45],[0.08,3.65,45],[0.08,3.65,61],[0.08,2.45,61]])}" fill="#dfe7de"/>
+    <polygon points="${pts([[0.09,2.48,45],[0.09,2.95,54],[0.09,3.35,49],[0.09,3.62,55],[0.09,3.62,45]])}" fill="#5c765a"/>
+    <circle cx="${p(0.09, 2.78, 56)[0]}" cy="${p(0.09, 2.78, 56)[1]}" r="3" fill="#d4a72c"/>
+  </g>
+
+  <!-- Large Black-Steel Picture Window on left back wall -->
+  <g>
+    <polygon points="${pts([[0.05,4.35,28],[0.05,5.85,28],[0.05,5.85,78],[0.05,4.35,78]])}" fill="url(#${uid}-skyDay)" class="dy"/>
+    <polygon points="${pts([[0.05,4.35,28],[0.05,5.85,28],[0.05,5.85,78],[0.05,4.35,78]])}" fill="url(#${uid}-skyNight)" class="nt"/>
+    <polygon points="${pts([[0.06,4.35,28],[0.06,5.85,28],[0.06,5.85,42],[0.06,4.9,47],[0.06,4.35,40]])}" fill="#6e8c67" class="dy"/>
+    <polygon points="${pts([[0.06,4.35,28],[0.06,5.85,28],[0.06,5.85,42],[0.06,4.9,47],[0.06,4.35,40]])}" fill="#182230" class="nt"/>
+    <circle cx="${p(0.07, 4.75, 68)[0]}" cy="${p(0.07, 4.75, 68)[1]}" r="4.5" fill="#fde68a" class="nt"/>
+    <polygon points="${pts([[0.05,4.35,28],[0.05,5.85,28],[0.05,5.85,78],[0.05,4.35,78]])}" fill="none" stroke="#1b1f25" stroke-width="3.2" stroke-linejoin="round"/>
+    <line x1="${p(0.05,5.1,28)[0]}" y1="${p(0.05,5.1,28)[1]}" x2="${p(0.05,5.1,78)[0]}" y2="${p(0.05,5.1,78)[1]}" stroke="#1b1f25" stroke-width="1.8"/>
+    <line x1="${p(0.05,4.35,54)[0]}" y1="${p(0.05,4.35,54)[1]}" x2="${p(0.05,5.85,54)[0]}" y2="${p(0.05,5.85,54)[1]}" stroke="#1b1f25" stroke-width="1.8"/>
+  </g>
+
+  <!-- Right-side sliding opening leading to Home Addition -->
+  <g>
+    <polygon points="${pts([[7.48,1.2,0.5],[7.48,4.0,0.5],[7.48,4.0,76],[7.48,1.2,76]])}" fill="none" stroke="#1c2026" stroke-width="2.6"/>
+  </g>
+
+  <!-- ============ OPTIONAL WING 2: SUNLIT HOME ADDITION (RIGHT) ============ -->
   <g class="pc" data-k="addition">
-    <rect x="606" y="54" width="166" height="284" rx="8" fill="#eaf1ea" stroke="#1f2329" stroke-width="6"/>
-    <!-- Vaulted skylight room beyond -->
-    <polygon points="622,86 756,86 742,150 636,150" fill="url(#daySky)" class="dy"/>
-    <polygon points="622,86 756,86 742,150 636,150" fill="url(#nightSky)" class="nt"/>
-    <rect x="634" y="252" width="110" height="48" rx="10" fill="#c79e63"/>
-    <rect x="644" y="236" width="90" height="24" rx="6" fill="#e5dccb"/>
-    <line x1="689" y1="54" x2="689" y2="338" stroke="#1f2329" stroke-width="4"/>
+    <polygon points="${pts([[7.5,0,-18],[12.2,0,-18],[12.2,4.9,-18],[7.5,4.9,-18]])}" fill="#0f141c" opacity="0.18" filter="url(#${uid}-sh)"/>
+    ${box(7.5, 0, -18, 12.2, 4.9, 0, '#d8d0c0', '#b7ae9c', '#9d9482')}
+    <polygon points="${pts([[7.5,0,0.2],[12.2,0,0.2],[12.2,4.9,0.2],[7.5,4.9,0.2]])}" fill="#e6dcc9"/>
+    <g stroke="#9b7b52" stroke-width="0.8" opacity="0.32">${addPlanks.join('')}</g>
+
+    <!-- Back sunlit wall & black-steel clerestory windows -->
+    ${box(7.5, -0.28, 0, 12.2, 0, 86, '#ebe5d8', '#f6f2e9', '#cbc2b1')}
+    <polygon points="${pts([[8.1,0.03,26],[11.5,0.03,26],[11.5,0.03,72],[8.1,0.03,72]])}" fill="url(#${uid}-skyDay)" class="dy"/>
+    <polygon points="${pts([[8.1,0.03,26],[11.5,0.03,26],[11.5,0.03,72],[8.1,0.03,72]])}" fill="url(#${uid}-skyNight)" class="nt"/>
+    <polygon points="${pts([[8.1,0.03,26],[11.5,0.03,26],[11.5,0.03,72],[8.1,0.03,72]])}" fill="none" stroke="#1f2329" stroke-width="2.6"/>
+    <line x1="${p(9.8,0.03,26)[0]}" y1="${p(9.8,0.03,26)[1]}" x2="${p(9.8,0.03,72)[0]}" y2="${p(9.8,0.03,72)[1]}" stroke="#1f2329" stroke-width="1.8"/>
+
+    <!-- Warm cedar ceiling beams (open architectural cutaway) -->
+    <line x1="${p(8.4,0,86)[0]}" y1="${p(8.4,0,86)[1]}" x2="${p(8.4,4.8,86)[0]}" y2="${p(8.4,4.8,86)[1]}" stroke="#a97845" stroke-width="4" opacity="0.72"/>
+    <line x1="${p(10.0,0,86)[0]}" y1="${p(10.0,0,86)[1]}" x2="${p(10.0,4.8,86)[0]}" y2="${p(10.0,4.8,86)[1]}" stroke="#a97845" stroke-width="4" opacity="0.72"/>
+    <line x1="${p(11.6,0,86)[0]}" y1="${p(11.6,0,86)[1]}" x2="${p(11.6,4.8,86)[0]}" y2="${p(11.6,4.8,86)[1]}" stroke="#a97845" stroke-width="4" opacity="0.72"/>
+
+    <!-- Cozy woven area rug -->
+    <polygon points="${pts([[8.2,1.6,0.35],[11.3,1.6,0.35],[11.3,4.3,0.35],[8.2,4.3,0.35]])}" fill="#ddd5c4" stroke="#c3b8a2" stroke-width="1"/>
+    <!-- Modern bouclé lounge sofa + terracotta pillow -->
+    ${box(8.35, 1.35, 4, 10.65, 2.35, 17, '#f4efe6', '#d8d0c1', '#c7beae', '#a99f8e', 0.6)}
+    ${box(8.35, 1.25, 17, 10.65, 1.62, 31, '#f7f3eb', '#dfd8ca', '#ccc4b5', '#a99f8e', 0.6)}
+    ${box(8.55, 1.68, 17, 9.05, 2.02, 26, '#c2714f', '#a65c3e', '#8f4d32')}
+    <!-- Walnut coffee table -->
+    ${box(8.95, 2.95, 8, 10.3, 3.85, 11.5, '#9d6d3f', '#78512c', '#634121')}
+    <!-- Minimalist brass arc floor lamp -->
+    <polyline points="${lampBx},${lampBy} ${lampBx},${lampY-14} ${lampX-14},${lampY-6}" fill="none" stroke="#d4a72c" stroke-width="2.2"/>
+    <ellipse cx="${lampX-14}" cy="${lampY-4}" rx="7" ry="4" fill="#1f2329" stroke="#d4a72c" stroke-width="1.2"/>
+    <circle cx="${lampX-14}" cy="${lampY+10}" r="22" fill="url(#${uid}-warmGlow)" class="nt"/>
+    <!-- Potted fiddle-leaf fig plant -->
+    <g transform="translate(${p(11.4,3.8,0)[0]},${p(11.4,3.8,0)[1]})">
+      <ellipse cx="0" cy="-2" rx="10" ry="5" fill="#c7b8a0" stroke="#998b73" stroke-width="1"/>
+      <rect x="-8" y="-18" width="16" height="16" rx="4" fill="#e6dfd2" stroke="#998b73" stroke-width="1"/>
+      <g class="sway">
+        <line x1="0" y1="-16" x2="0" y2="-40" stroke="#5b4630" stroke-width="2"/>
+        <ellipse cx="-8" cy="-32" rx="8" ry="4.5" transform="rotate(-24 -8 -32)" fill="#4d7548"/>
+        <ellipse cx="9" cy="-35" rx="8.5" ry="4.5" transform="rotate(20 9 -35)" fill="#5d8857"/>
+        <ellipse cx="-4" cy="-45" rx="7" ry="4" transform="rotate(-12 -4 -45)" fill="#6b9663"/>
+        <ellipse cx="6" cy="-48" rx="6.5" ry="3.8" transform="rotate(14 6 -48)" fill="#4d7548"/>
+      </g>
+    </g>
+
+    <!-- Addition label -->
+    <rect x="${lblAddX - 48}" y="${lblAddY - 12}" width="96" height="22" rx="11" fill="#1f2329"/>
+    <text x="${lblAddX}" y="${lblAddY + 3}" text-anchor="middle" fill="#fbd607" font-family="Montserrat,sans-serif" font-size="9" font-weight="800" letter-spacing="0.7">SUNROOM ADD.</text>
   </g>
 
-  <!-- Warm Evening & Recessed Lighting Layer -->
+  <!-- ============ CUSTOM KITCHEN CABINETRY & APPLIANCES ============ -->
+  <g class="pc" data-k="cabinets">
+    <!-- Herringbone / vertical stack tile backsplash -->
+    <polygon points="${pts([[0.05,0.03,33],[6.85,0.03,33],[6.85,0.03,58],[0.05,0.03,58]])}" fill="#f0ece3" stroke="#cfc6b5" stroke-width="1"/>
+    <g stroke="#d4cbb8" stroke-width="0.9">${tileLines.join('')}</g>
+
+    <!-- Lower shaker base cabinets -->
+    ${box(0.2, 0.05, 0.3, 6.85, 1.22, 33, '#ffffff', '#1f2329', '#16191e')}
+    ${cabDoors.join('')}
+    <!-- Quartz perimeter countertop -->
+    ${box(0.15, 0.03, 33, 6.9, 1.3, 35.8, `url(#${uid}-quartz)`, '#ded8cc', '#c8c1b3', '#b8b0a0', 0.6)}
+
+    <!-- Pro stainless gas range & sculptural black/brass hood -->
+    ${box(2.7, 0.05, 0.4, 4.35, 1.3, 34, '#e0e3e7', '#2a2f36', '#1e2228', '#525b66', 0.8)}
+    <polygon points="${pts([[2.85,1.31,7],[4.2,1.31,7],[4.2,1.31,24],[2.85,1.31,24]])}" fill="#0f1318" stroke="#646e7a" stroke-width="1"/>
+    <!-- Gas burners -->
+    <ellipse cx="${p(3.15,0.55,34.4)[0]}" cy="${p(3.15,0.55,34.4)[1]}" rx="4" ry="2" fill="#181c21"/>
+    <ellipse cx="${p(3.85,0.55,34.4)[0]}" cy="${p(3.85,0.55,34.4)[1]}" rx="4" ry="2" fill="#181c21"/>
+    <!-- Brass pot filler -->
+    <polyline points="${pts([[3.52,0.08,45],[3.52,0.45,45],[3.52,0.45,41]])}" fill="none" stroke="#d4a72c" stroke-width="2"/>
+    <!-- Sculptural chimney range hood -->
+    <polygon points="${pts([[2.62,0.06,59],[4.42,0.06,59],[4.42,1.18,59],[2.62,1.18,59]])}" fill="#1f2329"/>
+    <polygon points="${pts([[2.62,1.18,59],[4.42,1.18,59],[4.05,0.85,80],[2.99,0.85,80]])}" fill="#2b313a"/>
+    <polygon points="${pts([[2.62,1.18,59],[4.42,1.18,59],[4.42,1.18,62.5],[2.62,1.18,62.5]])}" fill="#d4a72c"/>
+    ${box(2.98, 0.06, 78, 4.06, 0.85, 92, '#343b45', '#1f2329', '#16191e')}
+
+    <!-- Crisp white shaker upper cabinets -->
+    ${box(0.2, 0.05, 58, 2.35, 0.88, 88, '#f7f4ec', '#f3efe6', '#d8d0c0', '#b8b09e', 0.9)}
+    ${box(4.65, 0.05, 58, 6.8, 0.88, 88, '#f7f4ec', '#f3efe6', '#d8d0c0', '#b8b09e', 0.9)}
+    <!-- Tall built-in pantry / refrigerator tower on far right -->
+    ${box(6.1, 0.05, 0.3, 7.35, 1.38, 86, '#ece6d9', '#dfe3e6', '#b8c0c6', '#8d969e', 0.8)}
+  </g>
+
+  <!-- ============ KITCHEN WATERFALL ISLAND & STOOLS ============ -->
+  <g class="pc" data-k="kitchen">
+    <!-- Fluted charcoal island base -->
+    ${box(1.85, 2.95, 0.3, 5.45, 4.3, 33, '#252a32', '#1f2329', '#14171c')}
+    <g stroke="#39414c" stroke-width="1">${islandFlutes.join('')}</g>
+    <!-- Thick Calacatta quartz waterfall countertop -->
+    ${box(1.75, 2.85, 33, 5.55, 4.42, 36.2, `url(#${uid}-quartz)`, '#ebe6dc', '#d4cec2', '#b8b0a0', 0.7)}
+    <polygon points="${pts([[5.45,2.85,0.3],[5.55,2.85,0.3],[5.55,4.42,0.3],[5.45,4.42,0.3]])}" fill="#e6e1d6"/>
+    <polygon points="${pts([[5.55,2.85,0.3],[5.55,4.42,0.3],[5.55,4.42,36.2],[5.55,2.85,36.2]])}" fill="#d6d0c4" stroke="#b8b0a0" stroke-width="0.6"/>
+    <!-- Subtle marble veining on island top -->
+    <path d="M ${p(2.1,3.3,36.3).join(' ')} Q ${p(3.1,3.6,36.3).join(' ')} ${p(4.2,3.1,36.3).join(' ')} T ${p(5.2,3.8,36.3).join(' ')}" fill="none" stroke="#c9c3b8" stroke-width="1.2" opacity="0.7"/>
+    <!-- Integrated sink & brass gooseneck faucet -->
+    <polygon points="${pts([[2.4,3.2,36.3],[3.15,3.2,36.3],[3.15,3.75,36.3],[2.4,3.75,36.3]])}" fill="#c9d2d8" stroke="#9ea8b0" stroke-width="0.8"/>
+    <path d="M ${p(2.78,3.18,36.3).join(' ')} L ${p(2.78,3.18,46).join(' ')} Q ${p(2.78,3.4,50).join(' ')} ${p(2.78,3.48,44).join(' ')}" fill="none" stroke="#d4a72c" stroke-width="2.1" stroke-linecap="round"/>
+    <!-- Ceramic centerpiece bowl + greenery -->
+    <ellipse cx="${p(4.45,3.55,36.5)[0]}" cy="${p(4.45,3.55,36.5)[1]}" rx="13" ry="5.5" fill="#e5dccb" stroke="#b9b09c" stroke-width="0.9"/>
+    <path d="M ${p(4.45,3.55,37)[0]-5} ${p(4.45,3.55,37)[1]-2} Q ${p(4.45,3.55,37)[0]} ${p(4.45,3.55,37)[1]-16} ${p(4.45,3.55,37)[0]+6} ${p(4.45,3.55,37)[1]-2}" fill="#4d7548" class="sway"/>
+    <!-- 3 aligned bar stools -->
+    ${stool(2.55)}${stool(3.65)}${stool(4.75)}
+    <!-- Twin brass & matte-black dome pendants -->
+    <line x1="${pen1tx}" y1="${pen1ty}" x2="${pen1x}" y2="${pen1y}" stroke="#1f2329" stroke-width="1.6"/>
+    <path d="M ${pen1x-13} ${pen1y+7} Q ${pen1x} ${pen1y-10} ${pen1x+13} ${pen1y+7} Z" fill="#1f2329" stroke="#d4a72c" stroke-width="1.6"/>
+    <ellipse cx="${pen1x}" cy="${pen1y+7}" rx="12" ry="3.5" fill="#ffe17d"/>
+    <line x1="${pen2tx}" y1="${pen2ty}" x2="${pen2x}" y2="${pen2y}" stroke="#1f2329" stroke-width="1.6"/>
+    <path d="M ${pen2x-13} ${pen2y+7} Q ${pen2x} ${pen2y-10} ${pen2x+13} ${pen2y+7} Z" fill="#1f2329" stroke="#d4a72c" stroke-width="1.6"/>
+    <ellipse cx="${pen2x}" cy="${pen2y+7}" rx="12" ry="3.5" fill="#ffe17d"/>
+
+    <!-- Kitchen callout label -->
+    <rect x="${lblKitX - 54}" y="${lblKitY - 12}" width="108" height="22" rx="11" fill="#1f2329"/>
+    <text x="${lblKitX}" y="${lblKitY + 3}" text-anchor="middle" fill="#fbd607" font-family="Montserrat,sans-serif" font-size="9" font-weight="800" letter-spacing="0.7">KITCHEN &amp; ISLAND</text>
+  </g>
+
+  <!-- ============ RECESSED & EVENING ACCENT LIGHTING LAYER ============ -->
   <g class="pc" data-k="lighting">
-    <!-- Recessed downlights -->
-    <ellipse cx="140" cy="34" rx="12" ry="3.5" fill="#fbd607"/>
-    <ellipse cx="365" cy="34" rx="12" ry="3.5" fill="#fbd607"/>
-    <ellipse cx="485" cy="34" rx="12" ry="3.5" fill="#fbd607"/>
-    <ellipse cx="688" cy="34" rx="12" ry="3.5" fill="#fbd607"/>
-    <!-- Warm cones (brighter in night mode) -->
-    <polygon points="354,162 376,162 418,295 312,295" fill="url(#warmCone)" class="glow-pulse"/>
-    <polygon points="474,162 496,162 538,295 432,295" fill="url(#warmCone)" class="glow-pulse"/>
-    <rect x="304" y="156" width="270" height="4" fill="#fbd607" opacity="0.85" class="glow-pulse"/>
+    <!-- Subtle floating recessed ceiling beam dots -->
+    <circle cx="${rec1x}" cy="${rec1y}" r="4.5" fill="#ffe37a" stroke="#d4a72c" stroke-width="1"/>
+    <circle cx="${rec2x}" cy="${rec2y}" r="4.5" fill="#ffe37a" stroke="#d4a72c" stroke-width="1"/>
+    <!-- Warm under-cabinet LED glow strip -->
+    <line x1="${p(0.25,0.2,57.5)[0]}" y1="${p(0.25,0.2,57.5)[1]}" x2="${p(2.3,0.2,57.5)[0]}" y2="${p(2.3,0.2,57.5)[1]}" stroke="#ffe37a" stroke-width="3" stroke-linecap="round" class="glow-pulse"/>
+    <line x1="${p(4.7,0.2,57.5)[0]}" y1="${p(4.7,0.2,57.5)[1]}" x2="${p(6.75,0.2,57.5)[0]}" y2="${p(6.75,0.2,57.5)[1]}" stroke="#ffe37a" stroke-width="3" stroke-linecap="round" class="glow-pulse"/>
+    <!-- Pendant light cones (soft in daylight, radiant in evening) -->
+    <polygon points="${pen1x-10},${pen1y+8} ${pen1x+10},${pen1y+8} ${pen1x+44},${pen1y+78} ${pen1x-44},${pen1y+78}" fill="url(#${uid}-cone)" class="glow-pulse"/>
+    <polygon points="${pen2x-10},${pen2y+8} ${pen2x+10},${pen2y+8} ${pen2x+44},${pen2y+78} ${pen2x-44},${pen2y+78}" fill="url(#${uid}-cone)" class="glow-pulse"/>
+    <ellipse cx="${p(3.65,3.6,36.5)[0]}" cy="${p(3.65,3.6,36.5)[1]}" rx="86" ry="26" fill="url(#${uid}-warmGlow)" class="nt"/>
+  </g>
+
+  <!-- Subtle architectural legend footer inside SVG -->
+  <g font-family="Montserrat,sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.2">
+    <text x="26" y="476" fill="#6f6a5f" class="dy">ZUDA DESIGN-BUILD CUTAWAY  •  AUSTIN OPEN-CONCEPT PLAN</text>
+    <text x="26" y="476" fill="#b8c0cc" class="nt">EVENING LIGHTING STUDY  •  WARM 2700K LED + PENDANTS</text>
+    <text x="774" y="476" text-anchor="end" fill="#8a640b" class="dy">SCALE 1/4&quot; = 1&apos;-0&quot;</text>
+    <text x="774" y="476" text-anchor="end" fill="#fbd607" class="nt">SCALE 1/4&quot; = 1&apos;-0&quot;</text>
   </g>
 </svg>`;
   }
@@ -267,6 +497,9 @@
     const set = new Set(activeKeys);
     $$('.pc', svg).forEach(el => {
       el.classList.toggle('off', !set.has(el.dataset.k));
+    });
+    $$('.ghost', svg).forEach(el => {
+      el.style.opacity = set.has(el.dataset.k) ? '0' : '0.88';
     });
     if (typeof forceNight === 'boolean') {
       svg.classList.toggle('night', forceNight);
