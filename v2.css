@@ -154,7 +154,7 @@ nav.main a:hover { color: var(--brasst); }
   border-bottom: 1px solid var(--alt);
 }
 
-/* HERO — Direct-Response Photo + Inline Quote Card */
+/* HERO: Direct-Response Photo + Inline Quote Card */
 .hero {
   position: relative;
   background: var(--char);

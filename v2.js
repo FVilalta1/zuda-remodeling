@@ -20,7 +20,7 @@
   const checkZip = raw => {
     const z = (raw || '').replace(/\D/g, '').slice(0, 5);
     if (z.length !== 5) return null;
-    if (ZIPS[z]) return { ok: true, msg: `Yes — we actively serve ${ZIPS[z]} (${z}) from our Brodie Ln office.` };
+    if (ZIPS[z]) return { ok: true, msg: `Yes, we actively serve ${ZIPS[z]} (${z}) from our Brodie Ln office.` };
     if (z.startsWith('787') || z.startsWith('786')) {
       return { ok: true, msg: `${z} is in our Greater Austin / Hill Country corridor. Call or text (737) 278-8474 to confirm scheduling.` };
     }

@@ -62,7 +62,7 @@
       return {
         ok: true,
         text: isHQ
-          ? `Yes — ${clean} is our South Austin home base (9901 Brodie Ln). Same-week consultations available.`
+          ? `Yes! ${clean} is our South Austin home base (9901 Brodie Ln). Same-week consultations available.`
           : `Yes, we serve ${name} (${clean}) with full design, permitting, and remodeling.`,
         href,
         name
@@ -71,7 +71,7 @@
     if (clean.startsWith('787') || clean.startsWith('786')) {
       return {
         ok: true,
-        text: `${clean} is in our Greater Austin / Hill Country corridor — call (737) 278-8474 or request a quote to confirm scheduling.`,
+        text: `${clean} is in our Greater Austin / Hill Country corridor. Call (737) 278-8474 or request a quote to confirm scheduling.`,
         href: 'areas.html',
         name: 'Greater Austin'
       };
@@ -731,11 +731,11 @@
           $$('.ba-tabs button', sec).forEach(x => x.setAttribute('aria-pressed', String(x === tab)));
           if (imgBefore && tab.dataset.before) {
             imgBefore.src = tab.dataset.before;
-            imgBefore.alt = `${tab.textContent.trim()} — before remodeling`;
+            imgBefore.alt = `${tab.textContent.trim()}: before remodeling`;
           }
           if (imgAfter && tab.dataset.after) {
             imgAfter.src = tab.dataset.after;
-            imgAfter.alt = `${tab.textContent.trim()} — completed remodel`;
+            imgAfter.alt = `${tab.textContent.trim()}: completed remodel`;
           }
           if (cap && tab.dataset.cap) cap.textContent = tab.dataset.cap;
           range.value = 50;
@@ -919,12 +919,12 @@
 
   // 5-Step Quote Wizard (Inline & Global Modal)
   const CHEERS = [
-    'Step 1 — Pick your project',
-    'Step 2 — Great, let’s check your area',
-    'Step 3 — Almost there',
-    'Step 4 — Helps us tailor options',
-    'Final step — Where should we send your plan?',
-    'All set — Request received!'
+    'Step 1: Pick your project',
+    'Step 2: Great, let’s check your area',
+    'Step 3: Almost there',
+    'Step 4: Helps us tailor options',
+    'Final step: Where should we send your plan?',
+    'All set! Request received!'
   ];
 
   function burst(container) {
@@ -1185,7 +1185,7 @@
           // Local preview fallback
         }
         if (out) {
-          out.innerHTML = 'Checklist unlocked — <a href="guide.html" style="color:#fbd607;text-decoration:underline;font-weight:700">Open the Austin Remodeling Checklist →</a>';
+          out.innerHTML = 'Checklist unlocked: <a href="guide.html" style="color:#fbd607;text-decoration:underline;font-weight:700">Open the Austin Remodeling Checklist →</a>';
         }
         form.reset();
       });
