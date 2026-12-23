@@ -7,50 +7,50 @@
 
   // Greater Austin ZIP code coverage across Zuda's 11 service areas
   const ZIPS = {
-    '78748': ['South Austin (Zuda HQ)', 'areas.html#austin', true],
-    '78745': ['South Austin', 'areas.html#austin', false],
-    '78749': ['Southwest Austin', 'areas.html#austin', false],
-    '78704': ['South Congress / Zilker', 'areas.html#austin', false],
-    '78701': ['Downtown Austin', 'areas.html#austin', false],
-    '78702': ['East Austin', 'areas.html#austin', false],
-    '78703': ['Tarrytown / Clarksville', 'areas.html#austin', false],
-    '78705': ['Central Austin', 'areas.html#austin', false],
-    '78721': ['East Austin', 'areas.html#austin', false],
-    '78722': ['Cherrywood / Mueller', 'areas.html#austin', false],
-    '78723': ['Mueller / Windsor Park', 'areas.html#austin', false],
-    '78727': ['North Austin', 'areas.html#austin', false],
-    '78729': ['Northwest Austin', 'areas.html#austin', false],
-    '78730': ['West Austin / River Place', 'areas.html#austin', false],
-    '78731': ['Northwest Hills', 'areas.html#austin', false],
-    '78732': ['Steiner Ranch / Austin', 'areas.html#austin', false],
-    '78735': ['Barton Creek / Oak Hill', 'areas.html#austin', false],
-    '78736': ['Oak Hill', 'areas.html#austin', false],
-    '78737': ['Southwest Austin / Rim Rock', 'areas.html#austin', false],
-    '78739': ['Circle C Ranch', 'areas.html#austin', false],
-    '78744': ['Southeast Austin', 'areas.html#austin', false],
-    '78746': ['Westlake / Rollingwood', 'areas.html#austin', false],
-    '78750': ['Jollyville / Austin', 'areas.html#austin', false],
-    '78751': ['Hyde Park', 'areas.html#austin', false],
-    '78756': ['Rosedale / Brentwood', 'areas.html#austin', false],
-    '78757': ['Allandale / Crestview', 'areas.html#austin', false],
-    '78758': ['North Burnet / Domain', 'areas.html#austin', false],
-    '78759': ['Arboretum / Great Hills', 'areas.html#austin', false],
-    '78734': ['Lakeway', 'areas.html#lakeway', false],
-    '78738': ['Lakeway / Bee Cave', 'areas.html#lakeway', false],
-    '78666': ['San Marcos', 'areas.html#san-marcos', false],
-    '78640': ['Kyle', 'areas.html#kyle', false],
-    '78610': ['Buda', 'areas.html#buda', false],
-    '78620': ['Dripping Springs', 'areas.html#dripping-springs', false],
-    '78676': ['Wimberley', 'areas.html#wimberley', false],
-    '78664': ['Round Rock', 'areas.html#round-rock', false],
-    '78665': ['Round Rock', 'areas.html#round-rock', false],
-    '78681': ['Round Rock', 'areas.html#round-rock', false],
-    '78613': ['Cedar Park', 'areas.html#cedar-park', false],
-    '78641': ['Cedar Park / Leander', 'areas.html#cedar-park', false],
-    '78660': ['Pflugerville', 'areas.html#pflugerville', false],
-    '78626': ['Georgetown', 'areas.html#georgetown', false],
-    '78628': ['Georgetown', 'areas.html#georgetown', false],
-    '78633': ['Georgetown / Sun City', 'areas.html#georgetown', false]
+    '78748': ['South Austin (Zuda HQ)', 'austin-remodeling.html', true],
+    '78745': ['South Austin', 'austin-remodeling.html', false],
+    '78749': ['Southwest Austin', 'austin-remodeling.html', false],
+    '78704': ['South Congress / Zilker', 'austin-remodeling.html', false],
+    '78701': ['Downtown Austin', 'austin-remodeling.html', false],
+    '78702': ['East Austin', 'austin-remodeling.html', false],
+    '78703': ['Tarrytown / Clarksville', 'austin-remodeling.html', false],
+    '78705': ['Central Austin', 'austin-remodeling.html', false],
+    '78721': ['East Austin', 'austin-remodeling.html', false],
+    '78722': ['Cherrywood / Mueller', 'austin-remodeling.html', false],
+    '78723': ['Mueller / Windsor Park', 'austin-remodeling.html', false],
+    '78727': ['North Austin', 'austin-remodeling.html', false],
+    '78729': ['Northwest Austin', 'austin-remodeling.html', false],
+    '78730': ['West Austin / River Place', 'austin-remodeling.html', false],
+    '78731': ['Northwest Hills', 'austin-remodeling.html', false],
+    '78732': ['Steiner Ranch / Austin', 'austin-remodeling.html', false],
+    '78735': ['Barton Creek / Oak Hill', 'austin-remodeling.html', false],
+    '78736': ['Oak Hill', 'austin-remodeling.html', false],
+    '78737': ['Southwest Austin / Rim Rock', 'austin-remodeling.html', false],
+    '78739': ['Circle C Ranch', 'austin-remodeling.html', false],
+    '78744': ['Southeast Austin', 'austin-remodeling.html', false],
+    '78746': ['Westlake / Rollingwood', 'austin-remodeling.html', false],
+    '78750': ['Jollyville / Austin', 'austin-remodeling.html', false],
+    '78751': ['Hyde Park', 'austin-remodeling.html', false],
+    '78756': ['Rosedale / Brentwood', 'austin-remodeling.html', false],
+    '78757': ['Allandale / Crestview', 'austin-remodeling.html', false],
+    '78758': ['North Burnet / Domain', 'austin-remodeling.html', false],
+    '78759': ['Arboretum / Great Hills', 'austin-remodeling.html', false],
+    '78734': ['Lakeway', 'lakeway-remodeling.html', false],
+    '78738': ['Lakeway / Bee Cave', 'lakeway-remodeling.html', false],
+    '78666': ['San Marcos', 'san-marcos-remodeling.html', false],
+    '78640': ['Kyle', 'kyle-remodeling.html', false],
+    '78610': ['Buda', 'buda-remodeling.html', false],
+    '78620': ['Dripping Springs', 'dripping-springs-remodeling.html', false],
+    '78676': ['Wimberley', 'wimberley-remodeling.html', false],
+    '78664': ['Round Rock', 'round-rock-remodeling.html', false],
+    '78665': ['Round Rock', 'round-rock-remodeling.html', false],
+    '78681': ['Round Rock', 'round-rock-remodeling.html', false],
+    '78613': ['Cedar Park', 'cedar-park-remodeling.html', false],
+    '78641': ['Cedar Park / Leander', 'cedar-park-remodeling.html', false],
+    '78660': ['Pflugerville', 'pflugerville-remodeling.html', false],
+    '78626': ['Georgetown', 'georgetown-remodeling.html', false],
+    '78628': ['Georgetown', 'georgetown-remodeling.html', false],
+    '78633': ['Georgetown / Sun City', 'georgetown-remodeling.html', false]
   };
 
   function zipMessage(z) {
@@ -1111,19 +1111,27 @@
         };
 
         if (botInp && botInp.value) {
-          doneUI();
           return;
         }
 
+        let delivered = false;
         try {
           const fd = new FormData(form);
-          await fetch('/', {
+          const res = await fetch(form.getAttribute('action') || '/', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams(fd).toString()
           });
+          delivered = res.ok;
         } catch {
-          // Local preview servers do not handle POST /; UI still verifies smoothly
+          delivered = false;
+        }
+        if (!delivered) {
+          if (err) {
+            err.innerHTML = 'This form could not send your request. The current preview host has no form backend connected. Call or text <a href="tel:+17372788474">(737) 278-8474</a> or email <a href="mailto:info@zudaremodeling.com">info@zudaremodeling.com</a>. A service such as Netlify Forms is required before this form can deliver leads.';
+            err.className = 'qerr show';
+          }
+          return;
         }
         doneUI();
       });
@@ -1169,25 +1177,76 @@
     });
   }
 
+  function initLeadForms() {
+    $$('form.lead-form').forEach(form => {
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const msg = $('.form-msg', form) || $('.hf-msg', form);
+        const name = ($('input[name="name"]', form) || {}).value || '';
+        const phone = ($('input[name="phone"]', form) || {}).value || '';
+        const email = ($('input[name="email"]', form) || {}).value || '';
+        const es = document.documentElement.lang === 'es';
+        if (!msg) return;
+        if (!name.trim() || (!phone.trim() && !email.trim())) {
+          msg.textContent = es
+            ? 'Escriba su nombre y un teléfono o correo.'
+            : 'Enter your name and a phone number or email.';
+          msg.className = 'form-msg show';
+          msg.style.color = '#a42828';
+          return;
+        }
+        let delivered = false;
+        try {
+          const res = await fetch(form.getAttribute('action') || '/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams(new FormData(form)).toString()
+          });
+          delivered = res.ok;
+        } catch {
+          delivered = false;
+        }
+        if (!delivered) {
+          msg.innerHTML = es
+            ? 'Este formulario no pudo enviar su solicitud. Llame o envíe un texto al (737) 278-8474 o escriba a info@zudaremodeling.com.'
+            : 'This form could not send your request. Call or text (737) 278-8474 or email info@zudaremodeling.com. A form backend such as Netlify Forms is required.';
+          msg.className = 'form-msg show';
+          msg.style.color = '#a42828';
+          return;
+        }
+        msg.textContent = es
+          ? 'Solicitud enviada. Zuda Remodeling dará seguimiento.'
+          : 'Request sent. Zuda Remodeling will follow up.';
+        msg.className = 'form-msg show';
+        msg.style.color = '#1d6b3d';
+        form.reset();
+      });
+    });
+  }
+
   // Footer Planning Guide Signup (Netlify Forms)
   function initGuideForm() {
     $$('form.sig').forEach(form => {
       form.addEventListener('submit', async e => {
         e.preventDefault();
         const out = $('.sig-msg', form.parentElement);
+        let delivered = false;
         try {
-          await fetch('/', {
+          const res = await fetch(form.getAttribute('action') || '/', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams(new FormData(form)).toString()
           });
+          delivered = res.ok;
         } catch {
-          // Local preview fallback
+          delivered = false;
         }
         if (out) {
-          out.innerHTML = 'Checklist unlocked: <a href="guide.html" style="color:#fbd607;text-decoration:underline;font-weight:700">Open the Austin Remodeling Checklist →</a>';
+          out.innerHTML = delivered
+            ? 'Checklist request sent. <a href="guide.html" style="color:#fbd607;text-decoration:underline;font-weight:700">Open the Austin Remodeling Checklist →</a>'
+            : 'This form could not send. Call or text (737) 278-8474, or open the <a href="guide.html" style="color:#fbd607;text-decoration:underline;font-weight:700">checklist page</a> directly.';
         }
-        form.reset();
+        if (delivered) form.reset();
       });
     });
   }
@@ -1243,6 +1302,7 @@
     initFaqs();
     initEstimators();
     initModalsAndQuizzes();
+    initLeadForms();
     initGuideForm();
     initObservers();
   });

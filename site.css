@@ -83,6 +83,15 @@ p {
   outline-offset: 3px;
 }
 
+.form-note {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f1ead6;
+  color: #1b1d20;
+  font-size: 14.5px;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
